@@ -1,5 +1,5 @@
-/* Släktvis service worker – genererad av build.py för v1.20.06. Ändra inte för hand. */
-const VERSION = '1.20.06';
+/* Släktvis service worker – genererad av build.py för v1.21.00. Ändra inte för hand. */
+const VERSION = '1.21.00';
 const APP_CACHE = 'slaktvis-app-v' + VERSION;   // byts vid varje version, gamla raderas
 const LIB_CACHE = 'slaktvis-libs-v1';           // cdnjs-bibliotek, versionerade URL:er, behålls
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
