@@ -1,5 +1,5 @@
-/* Släktvis service worker – genererad av build.py för v1.21.02. Ändra inte för hand. */
-const VERSION = '1.21.02';
+/* Släktvis service worker – genererad av build.py för v1.21.03. Ändra inte för hand. */
+const VERSION = '1.21.03';
 const APP_CACHE = 'slaktvis-app-v' + VERSION;   // byts vid varje version, gamla raderas
 const LIB_CACHE = 'slaktvis-libs-v1';           // cdnjs-bibliotek, versionerade URL:er, behålls
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
@@ -43,7 +43,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    if (url.pathname.endsWith('.pdf')) return;   // manualen hämtas direkt från nätet, aldrig ersatt av appen
+    if (url.pathname.endsWith('.pdf')) { e.respondWith(pdfFetch(req)); return; }   // manualen: nätet först, annars sparad kopia
     if (req.mode === 'navigate') e.respondWith(networkFirst(req));
     else e.respondWith(cacheFirst(req, APP_CACHE));
     return;
@@ -63,6 +63,19 @@ async function networkFirst(req) {
     return res;
   } catch (err) {
     const hit = (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./'));
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+async function pdfFetch(req) {
+  const cache = await caches.open(APP_CACHE);
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (err) {
+    const hit = await cache.match(req);
     if (hit) return hit;
     throw err;
   }
