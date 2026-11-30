@@ -1,5 +1,5 @@
-/* Släktvis service worker – genererad av build.py för v1.21.00. Ändra inte för hand. */
-const VERSION = '1.21.00';
+/* Släktvis service worker – genererad av build.py för v1.21.02. Ändra inte för hand. */
+const VERSION = '1.21.02';
 const APP_CACHE = 'slaktvis-app-v' + VERSION;   // byts vid varje version, gamla raderas
 const LIB_CACHE = 'slaktvis-libs-v1';           // cdnjs-bibliotek, versionerade URL:er, behålls
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
@@ -43,6 +43,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
+    if (url.pathname.endsWith('.pdf')) return;   // manualen hämtas direkt från nätet, aldrig ersatt av appen
     if (req.mode === 'navigate') e.respondWith(networkFirst(req));
     else e.respondWith(cacheFirst(req, APP_CACHE));
     return;
